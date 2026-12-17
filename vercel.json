@@ -1,4 +1,5 @@
 {
+  "buildCommand": "node scripts/check-mail.js",
   "outputDirectory": "frontend",
   "functions": {
     "api/contact.js": {

@@ -56,3 +56,10 @@ test('no duplicate send on authentication failure, uncertain delivery or rejecti
         assert.equal(sendMail.mock.callCount(), 1);
     }
 });
+
+test('accepts grouped Google app passwords and preserves spaces for other hosts', () => {
+    const options = require('../lib/mail');
+    const env = {SMTP_USER: 'owner@example.com', SMTP_PASS: 'abcd efgh ijkl mnop'};
+    assert.equal(options(env).auth.pass, 'abcdefghijklmnop');
+    assert.equal(options({...env, SMTP_HOST:'smtp.example.com'}).auth.pass, env.SMTP_PASS);
+});

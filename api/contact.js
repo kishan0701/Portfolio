@@ -1,4 +1,5 @@
 const nodemailer = require('nodemailer');
+const smtpOptions = require('../lib/mail');
 
 const field = value => typeof value === 'string' ? value.trim() : '';
 
@@ -20,19 +21,16 @@ module.exports = async function handler(req, res) {
         return res.status(400).json({ success: false, emailSent: false });
     }
 
-    const host = field(process.env.SMTP_HOST) || 'smtp.gmail.com';
-    const port = Number(field(process.env.SMTP_PORT) || 587);
-    const user = field(process.env.SMTP_USER);
-    const pass = field(process.env.SMTP_PASS);
-    const to = field(process.env.CONTACT_RECEIVER) || user;
-    if (!user || !pass || !Number.isInteger(port) || port < 1 || port > 65535) {
+    const options = smtpOptions();
+    if (!options) {
         console.error('Contact mail configuration incomplete');
         return res.status(503).json({ success: false, emailSent: false });
     }
 
+    const user = options.auth.user;
     const mail = {
         from: { name: 'Portfolio Contact Form', address: user },
-        to,
+        to: field(process.env.CONTACT_RECEIVER) || user,
         replyTo: { name, address: email },
         subject: 'Portfolio Contact: ' + (subject || 'New inquiry from ' + name),
         text: `Name: ${name}\nEmail: ${email}\nSubject: ${subject || 'New inquiry'}\n\n${message}`
@@ -41,11 +39,7 @@ module.exports = async function handler(req, res) {
     // Retry only during connection setup. A timeout after DATA can mean the mail already went out.
     for (let attempt = 1; attempt <= 2; attempt++) {
         try {
-            const transport = nodemailer.createTransport({
-                host, port, secure: port === 465, requireTLS: true,
-                auth: { user, pass },
-                connectionTimeout: 7000, greetingTimeout: 5000, socketTimeout: 10000
-            });
+            const transport = nodemailer.createTransport(options);
             const result = await transport.sendMail(mail);
             if (!result.accepted?.length) throw new Error('No recipient accepted');
             return res.status(200).json({ success: true, emailSent: true });
