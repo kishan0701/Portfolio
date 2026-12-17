@@ -202,8 +202,9 @@
     height: 200px;
     border-radius: 50%;
     overflow: hidden;
-    border: 2px solid #e4d7c9;
-    box-shadow: 0 0 22px rgba(228, 215, 201, 0.22);
+    background: #fff;
+    border: 2px solid #fff;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
     margin: 0 auto 2rem;
 }
 
