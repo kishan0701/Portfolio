@@ -202,8 +202,8 @@
     height: 200px;
     border-radius: 50%;
     overflow: hidden;
-    border: 3px solid var(--neon-blue);
-    box-shadow: 0 0 20px rgba(0, 217, 255, 0.5);
+    border: 2px solid #e4d7c9;
+    box-shadow: 0 0 22px rgba(228, 215, 201, 0.22);
     margin: 0 auto 2rem;
 }
 
