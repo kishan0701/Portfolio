@@ -81,7 +81,8 @@
          top: 0;
          left: 0;
          width: 100%;
-         height: 80px;
+         height: 56px;
+         transition: transform 220ms ease;
          display: flex;
          justify-content: space-between;
          align-items: center;
@@ -92,6 +93,11 @@
          border-bottom: 1px solid rgba(0, 217, 255, 0.1);
         }
 
+.navbar.is-hidden { transform: translateY(-100%); }
+@media (prefers-reduced-motion: reduce) {
+    .navbar { transition: none; }
+}
+
 /* Logo container */
         .logo {
          display: flex;
@@ -99,14 +105,15 @@
         }
 
         .logo-img {
-         width: 65px;            
-         height: auto;            
+         width: 42px;
+         height: 42px;
          object-fit: contain;
          margin-right: 10px;
         }
 
 /* Navigation links */
 .nav-links {
+  list-style: none;
   display: flex;
   align-items: center;     
   gap: 2rem;
@@ -143,6 +150,9 @@
         }
 
         .hamburger {
+            border: 0;
+            background: transparent;
+            padding: 5px;
             display: none;
             cursor: pointer;
         }
@@ -170,13 +180,13 @@
 /*  HERO SECTION – COMPLETE ( CSS of heading section ) */
 
 .hero {
-    height: 100vh;
+    min-height: 100svh;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-direction: column;
     text-align: center;
-    padding: 0 5%;
+    padding: 76px 5% 32px;
     position: relative;
 }
 
@@ -327,22 +337,34 @@
          --transition:   all 0.3s ease;
 }
 
-/* Grid container */
-
-         .projects-grid {
-         display: grid;
-         grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-         gap: 2rem;
-         margin-top: 2rem;
+/* Center every row, including a partial last row. */
+.projects-grid {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 2rem;
+    width: 100%;
+    margin: 2rem auto 0;
+    --columns: 1;
 }
 
-/* PROJECT CARD STYLE ( Sab card ek jaisa hai or baad me vhi add kar sku jisse mere projects ke hisaab se ) --- */
+@media (min-width: 704px) {
+    .projects-grid { --columns: 2; }
+}
+@media (min-width: 1072px) {
+    .projects-grid { --columns: 3; }
+}
+@media (min-width: 1810px) {
+    .projects-grid { --columns: 5; }
+}
 
-    .project-card {
+.project-card {
          position: relative;
-         width: 100%;
-         max-width: 350px;          /* keeps all cards the same width */
-         margin: 0 auto;            /* center if fewer than full row */
+         flex: 0 1 calc((100% + 2rem) / var(--columns) - 2rem);
+         max-width: 350px;
+         min-width: 0;
+         display: flex;
+         flex-direction: column;
          background: var(--bg-secondary);
          border: 1px solid rgba(255, 255, 255, 0.12);
          border-radius: 16px;
@@ -350,7 +372,7 @@
          backdrop-filter: blur(12px);
          -webkit-backdrop-filter: blur(12px);
          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
-         transition: var(--transition);
+         transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
      .project-card:hover { 
@@ -368,6 +390,9 @@
 
 /* Text block */
      .project-content {
+         flex: 1;
+         display: flex;
+         flex-direction: column;
          padding: 1.5rem;
          color: var(--text-primary);
 }
@@ -414,6 +439,7 @@
 
 /* Link icons row */
 .project-links {
+  margin-top: auto;
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -694,6 +720,7 @@ display: flex;
 flex-direction: column;
 align-items: center;
 gap: 2rem;
+width: 100%;
 max-width: 600px;
 margin: 0 auto;
 }
@@ -786,50 +813,12 @@ color: var(--neon-blue);
 font-size: 1.2rem;
 }
 
-/* STATUS MESSAGE STYLES - IMPROVED */
-#status {
-position: fixed;
-top: 50%;
-left: 50%;
-transform: translate(-50%, -50%);
-background: rgba(17, 17, 17, 0.98);
-color: var(--neon-blue);
-padding: 20px 35px;
-border-radius: 15px;
-border: 2px solid var(--neon-blue);
-box-shadow: 0 0 30px rgba(0, 217, 255, 0.4);
-z-index: 9999;
-display: none;
-font-weight: 600;
-font-size: 1.1rem;
-backdrop-filter: blur(15px);
-animation: statusAppear 0.5s ease;
-text-align: center;
-min-width: 300px;
-}
-
-@keyframes statusAppear {
-from {
-   opacity: 0;
-   transform: translate(-50%, -50%) scale(0.7);
-}
-to {
-   opacity: 1;
-   transform: translate(-50%, -50%) scale(1);
-}
-}
-
-.status-success {
-    color: #00ff88 !important;
-    border-color: #00ff88 !important;
-    box-shadow: 0 0 30px rgba(0, 255, 136, 0.4) !important;
-}
-
-.status-error {
-    color: #ff4444 !important;
-    border-color: #ff4444 !important;
-    box-shadow: 0 0 30px rgba(255, 68, 68, 0.4) !important;
-}
+#status:empty { display: none; }
+#status { color: var(--neon-blue); }
+#status.status-success { color: #60efba; }
+#status.status-error { color: #ffabb2; }
+#status a, #direct-email:hover { color: var(--neon-blue); }
+#direct-email { color: inherit; overflow-wrap: anywhere; }
 
 /* Footer (a card me links ke liye use kiya hu jaise github, project link or information ) */
 footer {
@@ -869,7 +858,11 @@ font-size: 0.9rem;
             .nav-links {
                 position: absolute;
                 right: 0;
-                top: 70px;
+                top: 100%;
+                gap: 1.25rem;
+                max-height: calc(100dvh - 56px);
+                overflow-y: auto;
+                visibility: hidden;
                 background: var(--bg-secondary);
                 display: flex;
                 flex-direction: column;
@@ -883,6 +876,7 @@ font-size: 0.9rem;
             }
 
             .nav-links.active {
+                visibility: visible;
                 transform: translateX(0);
             }
 
@@ -902,10 +896,6 @@ font-size: 0.9rem;
                 font-size: 2rem;
             }
 
-            .projects-grid {
-                grid-template-columns: 1fr;
-            }
-
             .skill-category {
                 width: 100%;
             }
@@ -916,7 +906,6 @@ font-size: 0.9rem;
         }
 
         /* 🔥 FORCE-DISPLAY CARDS (NO OTHER CHANGE) */
-        .projects-grid .project-card,
         .skills-container .skill-category {
             display: block !important;
             visibility: visible !important;

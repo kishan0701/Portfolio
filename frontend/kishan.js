@@ -1,41 +1,3 @@
-// Initial page setup
-
-// Initialize Particles
-   particlesJS('particles-js', {
-       particles: {
-           number: { value: 80, density: { enable: true, value_area: 800 } },
-           color: { value: '#00d9ff' },
-           shape: { type: 'circle' },
-           opacity: { value: 0.5, random: true },
-           size: { value: 3, random: true },
-           line_linked: {
-               enable: true,
-               distance: 150,
-               color: '#9d00ff',
-               opacity: 0.4,
-               width: 1
-           },
-           move: {
-               enable: true,
-               speed: 2,
-               direction: 'none',
-               random: false,
-               straight: false,
-               out_mode: 'out',
-               bounce: false
-           }
-       },
-       interactivity: {
-           detect_on: 'canvas',
-           events: {
-               onhover: { enable: true, mode: 'repulse' },
-               onclick: { enable: true, mode: 'push' },
-               resize: true
-           }
-       },
-       retina_detect: true
-   });
-
 // Custom Cursor ( #const cursor immediately mouse ke saath chalta hai, #cursorfollower slightly delay ke sath follow karta hai smooth trailing effect deta hai.)
    const cursor = document.querySelector('.cursor');
    const cursorFollower = document.querySelector('.cursor-follower');  
@@ -54,8 +16,20 @@
    const hamburger = document.querySelector('.hamburger');
    const navLinks = document.querySelector('.nav-links');
 
+   const navbar = document.querySelector('.navbar');
+   let lastY = window.scrollY;
+   window.addEventListener('scroll', () => {
+       const y = Math.max(window.scrollY, 0);
+       if (y > navbar.offsetHeight && Math.abs(y - lastY) < 6) return;
+       const hide = y > navbar.offsetHeight && y > lastY && !navLinks.classList.contains('active');
+       navbar.classList.toggle('is-hidden', hide);
+       lastY = y;
+   }, { passive: true });
+
+   navbar.addEventListener('focusin', () => navbar.classList.remove('is-hidden'));
    hamburger.addEventListener('click', () => {
-       navLinks.classList.toggle('active');
+       const open = navLinks.classList.toggle('active');
+       hamburger.setAttribute('aria-expanded', String(open));
        hamburger.classList.toggle('toggle');
    });
 
@@ -64,11 +38,12 @@
        link.addEventListener('click', () => {
            navLinks.classList.remove('active');
            hamburger.classList.remove('toggle');
+           hamburger.setAttribute('aria-expanded', 'false');
        });
    });
 
 // Smooth Scrolling ( Jaise hi user kisi anchor link (like #about) par click karta hai...Page smooth scroll karta hai us section tak..Default page jump behavior ko prevent karta hai.)
-   document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+   document.querySelectorAll('a[href^="#"]:not([href="#"])').forEach(anchor => {
        anchor.addEventListener('click', function (e) {
            e.preventDefault();
            document.querySelector(this.getAttribute('href')).scrollIntoView({
@@ -120,129 +95,45 @@
    });
 
 
-// ✅ BACKEND CONTACT FORM INTEGRATION
-document.addEventListener("DOMContentLoaded", function () {
-    console.log("🚀 DOM loaded, setting up backend API email handler...");
-    // ✅ Contact Form Handler
-    const contactForm = document.getElementById("contact-form");
-    const statusDiv = document.getElementById("status");
-    if (!contactForm) {
-        console.error("❌ Contact form not found!");
-        return;
-    }
-    // ✅ Enhanced Status Display Function
-    function showStatus(message, type = 'default', duration = 6000) {
-        if (!statusDiv) return;
-        statusDiv.innerHTML = message;
-        statusDiv.style.display = 'block';
-       
-        // Remove all previous classes
-        statusDiv.classList.remove('status-success', 'status-error');
-       
-        // Add appropriate class
-        if (type === 'success') {
-            statusDiv.classList.add('status-success');
-        } else if (type === 'error') {
-            statusDiv.classList.add('status-error');
-        }
-       
-        // Auto hide after duration
-        if (duration > 0) {
-            setTimeout(() => {
-                statusDiv.style.display = 'none';
-                statusDiv.classList.remove('status-success', 'status-error');
-            }, duration);
-        }
-    }
-    // ✅ Form Submit Handler
-    contactForm.addEventListener("submit", function (e) {
-        e.preventDefault();
-        console.log("📝 Form submitted!");
-        const submitBtn = contactForm.querySelector(".submit-btn");
-       
-        // Get form data
-        const formData = new FormData(this);
-        const name = formData.get('from_name');
-        const email = formData.get('reply_to');
-        const message = formData.get('message');
-        const subject = formData.get('subject') || 'Contact Form Message';
-        
-        // Basic validation
-        if (!name || !email || !message) {
-            showStatus("❌ Please fill in all required fields.", 'error');
-            return;
-        }
-        
-        // Disable submit button
-        if (submitBtn) {
-            submitBtn.disabled = true;
-            submitBtn.innerText = "Sending...";
-        }
-        
-        // Show loading status
-        showStatus("⏳ Sending your message...", 'default', 0);
-        console.log("📤 Sending email via Express API...");
-        
-        // Determine backend API URL (supports local dev on port 5500/5501 targeting server on port 5000)
-        const apiOrigin = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-            ? 'http://localhost:5000'
-            : window.location.origin;
-        const apiUrl = `${apiOrigin}/api/contact`;
+if (window.particlesJS) {
+// Initialize Particles
+   particlesJS('particles-js', {
+       particles: {
+           number: { value: 80, density: { enable: true, value_area: 800 } },
+           color: { value: '#00d9ff' },
+           shape: { type: 'circle' },
+           opacity: { value: 0.5, random: true },
+           size: { value: 3, random: true },
+           line_linked: {
+               enable: true,
+               distance: 150,
+               color: '#9d00ff',
+               opacity: 0.4,
+               width: 1
+           },
+           move: {
+               enable: true,
+               speed: 2,
+               direction: 'none',
+               random: false,
+               straight: false,
+               out_mode: 'out',
+               bounce: false
+           }
+       },
+       interactivity: {
+           detect_on: 'canvas',
+           events: {
+               onhover: { enable: true, mode: 'repulse' },
+               onclick: { enable: true, mode: 'push' },
+               resize: true
+           }
+       },
+       retina_detect: true
+   });
+}
 
-        fetch(apiUrl, {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                from_name: name,
-                reply_to: email,
-                subject: subject,
-                message: message
-            })
-        })
-        .then(function (response) {
-            if (!response.ok) {
-                throw new Error("HTTP error " + response.status);
-            }
-            return response.json();
-        })
-        .then(function (data) {
-            console.log("✅ API Success:", data);
-           
-            if (data.emailSent === false) {
-                // Inquiry saved locally but email SMTP failed
-                showStatus("🎉 Inquiry saved! (Note: Email alert could not be sent. Please double check backend SMTP settings).", 'success', 8000);
-            } else {
-                showStatus("🎉 Message sent successfully! Thank you for reaching out. I'll get back to you soon.", 'success', 8000);
-            }
-           
-            // Success alert
-            setTimeout(() => {
-                alert("✅ Your message has been sent successfully!");
-            }, 500);
-            
-            // Reset form
-            contactForm.reset();
-        })
-        .catch(function (error) {
-            console.error("❌ API Error:", error);
-           
-            // Error feedback
-            showStatus("😔 Sorry, there was an error sending your message. Kindly check backend connection or email directly.", 'error', 10000);
-        })
-        .finally(function() {
-            // Always re-enable button
-            if (submitBtn) {
-                submitBtn.disabled = false;
-                submitBtn.innerText = "Send Message";
-            }
-            console.log("✅ Submission process completed");
-        });
-    });
-    console.log("✅ Email handler setup complete!");
-});
-
+if (window.gsap && window.ScrollTrigger) {
 // GSAP Animations (ScrollTrigger plugin ko activate karta hai — ye zaroori hai agar tum scroll ke basis pe animations chahte ho.)
    gsap.registerPlugin(ScrollTrigger);
 
@@ -301,15 +192,4 @@ document.addEventListener("DOMContentLoaded", function () {
            toggleActions: 'play none none reverse'
        }
    });
-
-// Navbar Scroll Effect ( A UX ko polish karta hai – taaki wo sticky nav clean lage jab user neeche scroll kare. )
-   window.addEventListener('scroll', function() {
-       const navbar = document.querySelector('.navbar');
-       if (window.scrollY > 50) {
-           navbar.style.padding = '1rem 5%';
-           navbar.style.background = 'rgba(10, 10, 10, 0.95)';
-       } else {
-           navbar.style.padding = '1.5rem 5%';
-           navbar.style.background = 'rgba(10, 10, 10, 0.8)';
-       }
-   });
+}
